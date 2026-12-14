@@ -12,19 +12,19 @@ fn main() {
     for worker_id in 1..=workers_count {
         let counter = Arc::clone(&counter);
         let handle = thread::spawn(move || {
-            for _ in 0..10 {
-                counter.fetch_add(1, Ordering::SeqCst);
+            for _ in 0..jobs_count {
+                counter.fetch_add(1, Ordering::Relaxed);
             }
+            println!("Worker {worker_id} completed {jobs_count} jobs");
         });
 
         threads.push(handle);
-        println!("Worker {worker_id} completed {jobs_count} jobs");
     }
 
-    for thread in threads {
-        thread.join().unwrap();
+    for handle in threads {
+        handle.join().unwrap();
     }
 
     println!();
-    println!("Total completed: {}", counter.load(Ordering::SeqCst));
+    println!("Total completed: {}", counter.load(Ordering::Relaxed));
 }
